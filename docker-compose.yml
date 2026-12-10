@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: adguard
+    restart: unless-stopped
+    volumes:
+      - ./adguard_work:/opt/adguardhome/work
+      - ./adguard_conf:/opt/adguardhome/conf
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "3000:3000/tcp"
+      - "8081:80/tcp"
+
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    ports:
+      - "4533:4533/tcp"
+    environment:
+      ND_SCANSCHEDULE: "@every 1h"
+      ND_LOGLEVEL: info
+    volumes:
+      - ./navidrome_data:/data
+      - ./music:/music
+
+  filemanager:
+    image: filebrowser/filebrowser:latest
+    container_name: filemanager
+    restart: unless-stopped
+    ports:
+      - "8082:80/tcp"
+    volumes:
+      - .:/srv
+  playlistdl:
+    image: tanner23456/playlistdl:v2
+    container_name: playlistdl
+    ports:
+      - "4827:5000"
+    environment:
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=password
+      - AUDIO_DOWNLOAD_PATH=/music
+    volumes:
+      - ./music:/music
+    restart: unless-stopped
+
